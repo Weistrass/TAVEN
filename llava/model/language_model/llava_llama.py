@@ -23,7 +23,7 @@ from transformers import AutoConfig, AutoModelForCausalLM, \
 
 from transformers.modeling_outputs import CausalLMOutputWithPast
 from transformers.generation.utils import GenerateOutput
-from .visualEnhLlama.visionFocus import VisualEnhLlamaModel
+from .taven.taven_llama import TavenLlamaModel
 from ..llava_arch import LlavaMetaModel, LlavaMetaForCausalLM
 
 
@@ -33,7 +33,7 @@ class LlavaConfig(LlamaConfig):
 class LlavaLlamaModel(LlavaMetaModel, LlamaModel):
 
 # our Method
-#class LlavaLlamaModel(LlavaMetaModel, VisualEnhLlamaModel):
+#class LlavaLlamaModel(LlavaMetaModel, TavenLlamaModel):
     config_class = LlavaConfig
 
     def __init__(self, config: LlamaConfig):

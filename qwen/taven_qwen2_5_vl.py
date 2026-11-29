@@ -24,17 +24,17 @@ logger = logging.get_logger(__name__)
 
 _CONFIG_FOR_DOC = "Qwen2_5_VLConfig"
 
-class VisualEnhQwen2_5(Qwen2_5_VLModel):
+class TavenQwen2_5VLModel(Qwen2_5_VLModel):
     """
     code in transformer file
     
     """
-    _no_split_modules = ["MyQwen2_5_VLDecoderLayer", "MyQwen2_5_VLDecoderLayer"]
+    _no_split_modules = ["TavenQwen2_5VLDecoderLayer", "TavenQwen2_5VLDecoderLayer"]
     def __init__(self, config: Qwen2_5_VLConfig):
         super().__init__(config)
         self._attn_implementation = "eager"
         self.layers = nn.ModuleList(
-            [MyQwen2_5_VLDecoderLayer(config, layer_idx) for layer_idx in range(config.num_hidden_layers)]
+            [TavenQwen2_5VLDecoderLayer(config, layer_idx) for layer_idx in range(config.num_hidden_layers)]
         )
         
 
@@ -279,10 +279,10 @@ class VisualEnhQwen2_5(Qwen2_5_VLModel):
 
         return causal_mask
 
-class MyQwen2_5_VLDecoderLayer(Qwen2_5_VLDecoderLayer):
+class TavenQwen2_5VLDecoderLayer(Qwen2_5_VLDecoderLayer):
     def __init__(self, config: Qwen2_5_VLConfig, layer_idx: int):
         super().__init__(config, layer_idx)
-        self.self_attn = MyQwen2_5_VLAttention(config=config, layer_idx=layer_idx)
+        self.self_attn = TavenQwen2_5VLAttention(config=config, layer_idx=layer_idx)
 
     def forward(
         self,
@@ -353,7 +353,7 @@ class MyQwen2_5_VLDecoderLayer(Qwen2_5_VLDecoderLayer):
 
         return outputs
 
-class MyQwen2_5_VLAttention(Qwen2_5_VLAttention):
+class TavenQwen2_5VLAttention(Qwen2_5_VLAttention):
 
     def forward(
         self,

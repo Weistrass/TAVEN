@@ -1,9 +1,9 @@
 <h1 align="center">Mitigating hallucinations in Multimodal Large Language Models via Token-Aware Visual Enhancement</h1>
 
 <p align="center">
-  <strong>Wenwang Huang, Keyu Chen, Junjie Wang, Muhammad Rashid, Yulin Li, Rui Shao, Zhuotao Tian</strong><sup>*</sup><br>
+  <strong>Wenwang Huang<sup>*</sup>, Keyu Chen<sup>*</sup>, Junjie Wang, Muhammad Rashid, Yulin Li, Rui Shao, Zhuotao Tian<sup>†</sup></strong><br>
   Harbin Institute of Technology, Shenzhen, China<br>
-  <sup>*</sup>Corresponding author
+  <sup>*</sup>Equal contribution · <sup>†</sup>Corresponding author
 </p>
 
 <p align="center">
@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.sciencedirect.com/science/article/abs/pii/S0031320326021060"><img src="https://img.shields.io/badge/Paper-ScienceDirect-orange?style=flat&amp;labelColor=555" alt="Paper: ScienceDirect"></a>
-  <a href="https://doi.org/10.1016/j.patcog.2026.115143"><img src="https://img.shields.io/badge/DOI-10.1016%2Fj.patcog.2026.115143-blue?style=flat&amp;labelColor=555" alt="DOI: 10.1016/j.patcog.2026.115143"></a>
+  <a href="https://www.sciencedirect.com/science/article/abs/pii/S0031320326021060"><img src="https://img.shields.io/badge/Paper-ScienceDirect-orange?style=flat&labelColor=555" alt="Paper: ScienceDirect"></a>
+  <a href="https://doi.org/10.1016/j.patcog.2026.115143"><img src="https://img.shields.io/badge/DOI-10.1016%2Fj.patcog.2026.115143-blue?style=flat&labelColor=555" alt="DOI: 10.1016/j.patcog.2026.115143"></a>
 </p>
 
 Official implementation of **Token-Aware Visual ENhancement (TAVEN)**, a training-free method for mitigating hallucinations in multimodal large language models. TAVEN enhances informative visual tokens during inference without additional model training.
@@ -29,6 +29,7 @@ Official implementation of **Token-Aware Visual ENhancement (TAVEN)**, a trainin
 - [Citation](#citation)
 
 <a id="highlights"></a>
+
 ## ✨ Highlights
 
 - **Token-aware enhancement:** distinguish informative visual tokens from tokens whose indiscriminate amplification can worsen hallucinations.
@@ -36,34 +37,37 @@ Official implementation of **Token-Aware Visual ENhancement (TAVEN)**, a trainin
 - **No additional training:** apply TAVEN to pretrained models during inference. This repository contains LLaVA and Qwen2.5-VL implementations and hallucination-evaluation entry points.
 
 <a id="motivation"></a>
+
 ## 💡 Motivation
 
 Not all visual tokens contribute equally to hallucination mitigation. The paper observes that the vision encoder concentrates attention on a subset of visual tokens, and that these highly attended tokens are especially useful. Enhancing all visual tokens uniformly can also amplify irrelevant information. TAVEN uses this distinction to guide decoding toward informative visual content.
 
 <a id="method"></a>
+
 ## 🧩 Method
 
 **SVE** assigns token-specific enhancement weights using visual attention and calibrates attention to system tokens. **SCA** complements this intervention by augmenting attention outputs with visual semantic information.
 
-| Component | Implementation |
-| --- | --- |
-| LLaVA visual-token ranking and enhancement weights | [clip_encoder.py](llava/model/multimodal_encoder/clip_encoder.py) |
-| LLaVA SVE and SCA | [visionFocus.py](llava/model/language_model/visualEnhLlama/visionFocus.py) |
+| Component                                              | Implementation                                                                                        |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| LLaVA visual-token ranking and enhancement weights     | [clip_encoder.py](llava/model/multimodal_encoder/clip_encoder.py)                                      |
+| LLaVA SVE and SCA                                      | [taven_llama.py](llava/model/language_model/taven/taven_llama.py)                                      |
 | Multimodal token boundaries and generation integration | [llava_arch.py](llava/model/llava_arch.py), [llava_llama.py](llava/model/language_model/llava_llama.py) |
-| Qwen2.5-VL SVE and SCA | [Qwen2_5_VisionFocus.py](qwen/Qwen2_5_VisionFocus.py) |
-| Qwen visual weighting and model integration | [utils.py](qwen/utils.py), [modeling_qwen2_5_vl.py](qwen/modeling_qwen2_5_vl.py) |
+| Qwen2.5-VL SVE and SCA                                 | [taven_qwen2_5_vl.py](qwen/taven_qwen2_5_vl.py)                                                        |
+| Qwen visual weighting and model integration            | [utils.py](qwen/utils.py), [modeling_qwen2_5_vl.py](qwen/modeling_qwen2_5_vl.py)                        |
 
 The current implementations apply decoder interventions at zero-based layers **9–14**. The evaluation entry points map parameters as follows:
 
-| CLI parameter | Internal parameter | Role |
-| --- | --- | --- |
-| `--alpha` | `vision_weight` | Upper endpoint of visual-token enhancement weights |
-| `--beta` | `sup_para` | System-token attention scaling |
-| `--gamma` | `enh_para` | SCA contribution strength |
+| CLI parameter | Internal parameter | Role                                               |
+| ------------- | ------------------ | -------------------------------------------------- |
+| `--alpha`   | `vision_weight`  | Upper endpoint of visual-token enhancement weights |
+| `--beta`    | `sup_para`       | System-token attention scaling                     |
+| `--gamma`   | `enh_para`       | SCA contribution strength                          |
 
 The legacy LLaVA POPE and Qwen POPE scripts use `(alpha, beta, gamma) = (1.15, 0.9, 0.25)`. The LLaVA CHAIR script and paired POPE benchmark use `(1.15, 0.85, 0.25)`. These are script-specific settings, not a single universal default.
 
 <a id="installation"></a>
+
 ## ⚙️ Installation
 
 Run commands from the repository root. Use separate environments for LLaVA and Qwen2.5-VL: their custom model implementations depend on different Transformers internals.
@@ -93,6 +97,7 @@ Use a separate environment with CUDA/PyTorch, Transformers supporting Qwen2.5-VL
 Replace the `/share/...` example paths below with your shared-storage locations. For cached models, set `HF_HOME` to your prepared cache, for example `/share/models/huggingface`. Offline execution requires all model, tokenizer, processor and vision-encoder assets to be cached beforehand.
 
 <a id="quickstart"></a>
+
 ## 🚀 Quickstart
 
 ### LLaVA inference
@@ -106,7 +111,7 @@ class LlavaLlamaModel(LlavaMetaModel, LlamaModel):
 Replace that declaration with the existing TAVEN alternative, retaining the class body:
 
 ```python
-class LlavaLlamaModel(LlavaMetaModel, VisualEnhLlamaModel):
+class LlavaLlamaModel(LlavaMetaModel, TavenLlamaModel):
 ```
 
 The import is already present. Passing `alpha`, `beta` and `gamma` alone does not activate the full method while the original `LlamaModel` inheritance is selected. This README update does not change that source-code selection.
@@ -142,6 +147,7 @@ python qwen/qwen_model_loader_vqa.py \
 This entry point uses greedy generation with at most 256 new tokens. Although it declares `--model-path`, the model and processor are both loaded from the hard-coded ID `Qwen/Qwen2.5-VL-7B-Instruct`; that argument does not override their location. Using a local checkpoint directly requires updating both `from_pretrained` calls in the entry point. The answer file is also overwritten on rerun.
 
 <a id="evaluation"></a>
+
 ## 📊 Evaluation
 
 ### POPE scoring
@@ -157,13 +163,13 @@ python llava/eval/eval_pope.py \
 
 For Qwen predictions, substitute `/share/outputs/taven/qwen-pope.jsonl` as the result file.
 
-| Evaluation | Existing entry points |
-| --- | --- |
-| LLaVA POPE, AMBER, MME, MM-Vet, ScienceQA | [scripts/v1_5/eval](scripts/v1_5/eval) |
-| CHAIR generation and scoring | [CHAIR-eval](CHAIR-eval) |
-| Qwen POPE, AMBER, CHAIR, MME, MM-Vet | [qwen/scripts](qwen/scripts) |
-| Paired POPE confidence intervals | [benchmarks/pope_ci](benchmarks/pope_ci) |
-| Inference-latency comparisons | [benchmarks/latency](benchmarks/latency) |
+| Evaluation                                | Existing entry points                   |
+| ----------------------------------------- | --------------------------------------- |
+| LLaVA POPE, AMBER, MME, MM-Vet, ScienceQA | [scripts/v1_5/eval](scripts/v1_5/eval)   |
+| CHAIR generation and scoring              | [CHAIR-eval](CHAIR-eval)                 |
+| Qwen POPE, AMBER, CHAIR, MME, MM-Vet      | [qwen/scripts](qwen/scripts)             |
+| Paired POPE confidence intervals          | [benchmarks/pope_ci](benchmarks/pope_ci) |
+| Inference-latency comparisons             | [benchmarks/latency](benchmarks/latency) |
 
 The original shell and Slurm launchers contain author-specific interpreter, dataset and checkpoint paths. Adapt those paths before use; they are experiment templates rather than portable launch commands. Upstream training scripts under `llava/train` and `scripts` are retained infrastructure, not a TAVEN training pipeline.
 
@@ -272,25 +278,24 @@ with the original baseline papers.
 </details>
 
 <a id="acknowledgement"></a>
+
 ## 🙏 Acknowledgement
 
 This project builds on [LLaVA](https://github.com/haotian-liu/LLaVA), [Qwen2.5-VL](https://github.com/QwenLM/Qwen2.5-VL), and [Hugging Face Transformers](https://github.com/huggingface/transformers). We thank their authors and the benchmark maintainers for their open-source contributions. Upstream copyright notices are retained; see [LICENSE](LICENSE) for the repository license. Pretrained models and datasets retain their respective licenses.
 
 <a id="citation"></a>
+
 ## 📝 Citation
 
 If you find TAVEN useful in your research, please cite:
 
 ```bibtex
-@article{huang2027taven,
-  title = {Mitigating hallucinations in Multimodal Large Language Models via Token-Aware Visual Enhancement},
-  author = {Huang, Wenwang and Chen, Keyu and Wang, Junjie and Rashid, Muhammad and Li, Yulin and Shao, Rui and Tian, Zhuotao},
-  journal = {Pattern Recognition},
-  volume = {183},
-  pages = {115143},
-  year = {2027},
-  issn = {0031-3203},
-  doi = {10.1016/j.patcog.2026.115143},
-  url = {https://www.sciencedirect.com/science/article/abs/pii/S0031320326021060}
+@article{huang2026mitigating,
+  title={Mitigating hallucinations in Multimodal Large Language Models via Token-Aware Visual Enhancement},
+  author={Huang, Wenwang and Chen, Keyu and Wang, Junjie and Rashid, Muhammad and Li, Yulin and Shao, Rui and Tian, Zhuotao},
+  journal={Pattern Recognition},
+  pages={115143},
+  year={2026},
+  publisher={Elsevier}
 }
 ```

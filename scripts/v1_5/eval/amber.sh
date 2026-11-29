@@ -1,7 +1,7 @@
 WORK_FILE="/mnt/home/zttian/WenwangHuang/opensource/VisionFocus"
 QUESTION_FILE="$WORK_FILE/playground/data/eval/amber/data/query/query_generative.json"
 OUTPUT_FILE="$WORK_FILE/playground/data/eval/amber/answers"
-OUTPUT_NAME="llava-v1.5-7b-greedy-visualEnh-g"
+OUTPUT_NAME="llava-v1.5-7b-greedy-taven-g"
 
 GPU_LIST="${CUDA_VISIBLE_DEVICES:-0}"
 IFS=',' read -ra GPULIST <<< "$GPU_LIST"

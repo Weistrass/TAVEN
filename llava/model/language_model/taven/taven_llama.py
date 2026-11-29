@@ -18,7 +18,7 @@ import math
 import numpy as np
 logger = logging.get_logger(__name__)
 
-class VisualEnhLlamaModel(LlamaModel):
+class TavenLlamaModel(LlamaModel):
     """
     code in transformer file
     Transformer decoder consisting of *config.num_hidden_layers* layers. Each layer is a [`LlamaDecoderLayer`]
@@ -26,11 +26,11 @@ class VisualEnhLlamaModel(LlamaModel):
     Args:
         config: LlamaConfig
     """
-    _no_split_modules = ["VisualEnhDecoderLayer", "VisualEnhDecoderLayer"]
+    _no_split_modules = ["TavenLlamaDecoderLayer", "TavenLlamaDecoderLayer"]
     def __init__(self, config: LlamaConfig):
         super().__init__(config)
         self.layers = nn.ModuleList(
-            [VisualEnhDecoderLayer(config, layer_idx) for layer_idx in range(config.num_hidden_layers)]
+            [TavenLlamaDecoderLayer(config, layer_idx) for layer_idx in range(config.num_hidden_layers)]
         )
         self._use_sdpa = False
         self._use_flash_attention_2 = False
@@ -56,7 +56,7 @@ class VisualEnhLlamaModel(LlamaModel):
         )
         use_cache = use_cache if use_cache is not None else self.config.use_cache
         return_dict = return_dict if return_dict is not None else self.config.use_return_dict
-        #print("VisionFocus")
+        #print("TAVEN")
         # retrieve input_ids and inputs_embeds
         if input_ids is not None and inputs_embeds is not None:
             raise ValueError("You cannot specify both input_ids and inputs_embeds at the same time")
@@ -197,10 +197,10 @@ class VisualEnhLlamaModel(LlamaModel):
             attentions=all_self_attns,
         )
 
-class VisualEnhDecoderLayer(LlamaDecoderLayer):
+class TavenLlamaDecoderLayer(LlamaDecoderLayer):
     def __init__(self, config: LlamaConfig, layer_idx: int):
         super().__init__(config,layer_idx)
-        self.self_attn = VisualEnhLlamaAttention(config=config, layer_idx=layer_idx)
+        self.self_attn = TavenLlamaAttention(config=config, layer_idx=layer_idx)
     def forward(
         self,
         hidden_states: torch.Tensor,
@@ -262,7 +262,7 @@ class VisualEnhDecoderLayer(LlamaDecoderLayer):
 
         return outputs
 
-class VisualEnhLlamaAttention(LlamaAttention):
+class TavenLlamaAttention(LlamaAttention):
     """Multi-headed attention from 'Attention Is All You Need' paper"""
 
     def forward(
@@ -343,6 +343,22 @@ class VisualEnhLlamaAttention(LlamaAttention):
                 f" {attn_weights.size()}"
             )
 
+        sve_logit_mode = getattr(self, "sve_logit_mode", "legacy")
+        if sve_logit_mode not in ("legacy", "absolute"):
+            raise ValueError("Unknown SVE logit mode: " + sve_logit_mode)
+        # Absolute SVE acts on raw QK logits, before adding any attention mask.
+        if sve_logit_mode == "absolute" and aug_decode and with_image:
+            start_col = image_token_split[0]
+            end_col = start_col + image_token_split[1]
+            rows = slice(end_col, None) if q_len > 1 else slice(None)
+            visual = attn_weights[:, :, rows, start_col:end_col]
+            system = attn_weights[:, :, rows, :start_col]
+            visual.add_((enh_weights - 1) * visual.abs())
+            system.sub_((1 - sup_para) * system.abs())
+            counts = getattr(self, "sve_absolute_calls", None)
+            if counts is not None:
+                counts["prefill" if q_len > 1 else "decode"] += 1
+
         if attention_mask is not None:
             if attention_mask.size() != (bsz, 1, q_len, kv_seq_len):
                 raise ValueError(
@@ -352,7 +368,7 @@ class VisualEnhLlamaAttention(LlamaAttention):
         
         ### add my code   
         # SVE module
-        if aug_decode and with_image:
+        if aug_decode and with_image and sve_logit_mode == "legacy":
             # print(f"enh_weights: {enh_weights}")
             start_row = image_token_split[0]+image_token_split[1]
             start_col = image_token_split[0]

@@ -1,7 +1,7 @@
 RUN_NAME=qwen2.5-7b
 MODEL_NAME=./checkpoints/$RUN_NAME
 MODEL_BASE=llava-v1.5-7b
-RESULT_SAVE=CHAIR-eval/results/qwen2.5_7b_visualEnh_greedy
+RESULT_SAVE=CHAIR-eval/results/qwen2.5_7b_taven_greedy
 
 echo "========================="
 echo "MODEL: $RUN_NAME"

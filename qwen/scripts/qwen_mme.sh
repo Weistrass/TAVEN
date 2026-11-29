@@ -1,5 +1,5 @@
 OUTPUT_NAME="qwen2_5_7b_greedy"
-#OUTPUT_NAME="qwen2_5_7b_visualEnhv23_greedy"
+#OUTPUT_NAME="qwen2_5_7b_taven_greedy"
 
 /mnt/home/zttian/WenwangHuang/envs/qwen2.5/bin/python qwen/qwen_model_loader_vqa.py \
     --question-file ./playground/data/eval/MME/llava_mme.jsonl \

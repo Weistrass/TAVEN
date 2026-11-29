@@ -4,7 +4,7 @@
     --model-path ./checkpoints/llava-v1.5-7b \
     --question-file ./playground/data/eval/scienceqa/llava_test_CQM-A.json \
     --image-folder /mnt/home/zttian/WenwangHuang/Datasets/scienceqa/test \
-    --answers-file ./playground/data/eval/scienceqa/answers/llava-v1.5-7b-greedy-visualEnhLlama.jsonl \
+    --answers-file ./playground/data/eval/scienceqa/answers/llava-v1.5-7b-greedy-taven.jsonl \
     --single-pred-prompt \
     --temperature 0 \
     --conv-mode vicuna_v1 \
@@ -14,6 +14,6 @@
 
 /mnt/home/zttian/WenwangHuang/envs/llava/bin/python llava/eval/eval_science_qa.py \
     --base-dir ./playground/data/eval/scienceqa \
-    --result-file ./playground/data/eval/scienceqa/answers/llava-v1.5-7b-greedy-visualEnhLlama.jsonl \
-    --output-file ./playground/data/eval/scienceqa/answers/llava-v1.5-7b-greedy-visualEnhLlama_output.jsonl \
-    --output-result ./playground/data/eval/scienceqa/answers/llava-v1.5-7b-greedy-visualEnhLlama_result.json
+    --result-file ./playground/data/eval/scienceqa/answers/llava-v1.5-7b-greedy-taven.jsonl \
+    --output-file ./playground/data/eval/scienceqa/answers/llava-v1.5-7b-greedy-taven_output.jsonl \
+    --output-result ./playground/data/eval/scienceqa/answers/llava-v1.5-7b-greedy-taven_result.json
