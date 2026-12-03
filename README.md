@@ -1,9 +1,9 @@
 <h1 align="center">Mitigating hallucinations in Multimodal Large Language Models via Token-Aware Visual Enhancement</h1>
 
 <p align="center">
-  <strong>Wenwang Huang<sup>*</sup>, Keyu Chen<sup>*</sup>, Junjie Wang, Muhammad Rashid, Yulin Li, Rui Shao, Zhuotao Tian<sup>†</sup></strong><br>
+  <strong>Wenwang Huang, Keyu Chen, Junjie Wang, Muhammad Rashid, Yulin Li, Rui Shao, Zhuotao Tian<sup>†</sup></strong><br>
   Harbin Institute of Technology, Shenzhen, China<br>
-  <sup>*</sup>Equal contribution · <sup>†</sup>Corresponding author
+  <sup>†</sup>Corresponding author
 </p>
 
 <p align="center">
